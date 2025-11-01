@@ -128,31 +128,26 @@ Escolha uma das opções abaixo:
 3. Resolver demonstrações com regras de inferência
 4. Sair
 Digite o número da opção desejada: 1
-Quantas letras tem a expressao: 3
 Digite a expressao: (A^B)vC
-Digite a 1º letra: A
-Digite a 2º letra: B
-Digite a 3º letra: C
--------------------------------------
-   A    |    B    |    C    | (A^B)vC
--------------------------------------
- False  |  False  |  False  |  False 
--------------------------------------
- False  |  False  |   True  |   True 
--------------------------------------
- False  |   True  |  False  |  False 
--------------------------------------
- False  |   True  |   True  |   True 
--------------------------------------
-  True  |  False  |  False  |  False 
--------------------------------------
-  True  |  False  |   True  |   True 
--------------------------------------
-  True  |   True  |  False  |   True 
--------------------------------------
-  True  |   True  |   True  |   True 
--------------------------------------
-
+-----------------------------------------
+    A    |    B    |    C    | (A^B)vC 
+-----------------------------------------
+  False  |  False  |  False  |  False  
+-----------------------------------------
+  False  |  False  |   True  |   True  
+-----------------------------------------
+  False  |   True  |  False  |  False  
+-----------------------------------------
+  False  |   True  |   True  |   True  
+-----------------------------------------
+   True  |  False  |  False  |  False  
+-----------------------------------------
+   True  |  False  |   True  |   True  
+-----------------------------------------
+   True  |   True  |  False  |   True  
+-----------------------------------------
+   True  |   True  |   True  |   True  
+-----------------------------------------
 ```    
 
 **Resolvendo Expressão:**
@@ -164,14 +159,10 @@ Escolha uma das opções abaixo:
 3. Resolver demonstrações com regras de inferência
 4. Sair
 Digite o número da opção desejada: 2
-Quantas letras tem a expressao: 2
 Digite a expressao: ~AvB
-Digite a 1º letra: A
-Digite o valor (V/F): F
-Digite a 2º letra: B
-Digite o valor (V/F): V
+Digite o valor (V/F) de A: F
+Digite o valor (V/F) de B: V
 True
-
 ```
 
 **Resolvendo Demonstração:**
@@ -183,16 +174,11 @@ Escolha uma das opções abaixo:
 3. Resolver demonstrações com regras de inferência
 4. Sair
 Digite o número da opção desejada: 3
-Quantas letras tem a expressao: 3
 Digite a expressao: (A>B)^(B>C)>(A>C)
-Digite a 1º letra: A
-Digite a 2º letra: B
-Digite a 3º letra: C
 Successfully proved the expression:
-1. (A>B)
-2. (B>C)
-3. (A>C)
-
+1. (A > B)
+2. (B > C)
+3. (A > C)
 ```
 
 ---
