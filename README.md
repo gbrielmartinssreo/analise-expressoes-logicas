@@ -1,8 +1,8 @@
 # Analise de Expressões Lógicas
-![Status do Projeto](https://img.shields.io/badge/Status-Andamento-orange)
+![Status do Projeto](https://img.shields.io/badge/Status-Em%20desenvolvimento-yellow)
 
 ## 📖 Descrição
-Este projeto implementa um avaliador de expressões booleanas, permitindo a geração de tabelas-verdade e a avaliação de expressões com valores específicos. Ele foi criado com a intenção de ajudar os alunos que cursarão a disciplina de matemática discreta.
+Este projeto implementa um avaliador de expressões booleanas, permitindo a geração de tabelas-verdade, a avaliação de expressões com valores específicos e a resolução de demonstrações com regras de inferência. Ele foi criado com a intenção de ajudar os alunos que cursarão a disciplina de matemática discreta.
 
 Este projeto foi desenvolvido utilizando **Python**.
 
@@ -13,7 +13,6 @@ Este projeto foi desenvolvido utilizando **Python**.
 2. [Funcionalidades](#-funcionalidades)
 3. [Tecnologias](#-tecnologias)
 4. [Exemplos](#-exemplos)
-5. [Sobre o Autor](#-sobre-o-autor)
 
 ---
 
@@ -88,6 +87,25 @@ sequenceDiagram
     note over main:Mostra resultado da expressão
 ```
 
+### Resolução de Demonstrações com Regras de Inferência
+
+Resolve demonstrações lógicas utilizando regras de inferência para derivar uma conclusão a partir de um conjunto de premissas.
+
+* **Regras de Inferência Suportadas:**
+    * **Modus Ponens**: Se `P > Q` e `P` são verdadeiros, então `Q` é verdadeiro.
+    * **Modus Tollens**: Se `P > Q` e `~Q` são verdadeiros, então `~P` é verdadeiro.
+
+```mermaid
+sequenceDiagram
+    participant main
+    participant receive-input
+    participant inference-rules
+
+    main->>receive-input: chama "typeExpression()"
+    receive-input->>main: retorna "expression"
+    main->>inference-rules: chama "prove_expression()"
+    note over inference-rules: Imprime a prova da expressão
+```
 
 ## 💻 Tecnologias
 ### Resolução de Expressões com o Algoritmo Shunting-Yard
@@ -156,10 +174,25 @@ True
 
 ```
 
----
+**Resolvendo Demonstração:**
+```
+Bem-vindo ao Solucionador de Lógica Proposicional!
+Escolha uma das opções abaixo:
+1. Gerar tabela verdade
+2. Resolver expressão lógica com valores específicos
+3. Resolver demonstrações com regras de inferência
+4. Sair
+Digite o número da opção desejada: 3
+Quantas letras tem a expressao: 3
+Digite a expressao: (A>B)^(B>C)>(A>C)
+Digite a 1º letra: A
+Digite a 2º letra: B
+Digite a 3º letra: C
+Successfully proved the expression:
+1. (A>B)
+2. (B>C)
+3. (A>C)
 
-## 👤 Sobre o Autor
-
-Este projeto foi criado por [Gabriel Martins de Morais](https://github.com/gbrielmartinssreo).
+```
 
 ---

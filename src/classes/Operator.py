@@ -5,7 +5,7 @@ class Operator:
         self.precedence=precedence;
         self.parameters=parameters;
 
-    def __str__(self):
-        return f"{self.symbol}, {self.function}, {self.precedence}, {self.parameters}";
+    def __repr__(self):
+        return self.symbol
 
 
