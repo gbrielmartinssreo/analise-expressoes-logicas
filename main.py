@@ -11,23 +11,21 @@ def menu():
     print("3. Resolver demonstrações com regras de inferência")
     print("4. Sair")
     
-    opcao = input("Digite o número da opção desejada: ")
-    return opcao
+    return input("Digite o número da opção desejada: ")
 
-choice = menu();
-
+choice = menu()
 
 if choice == "1":
-    expression,values = typeExpression(False);
-    truthTable_generator(expression,values);
+    expression, values = typeExpression(False)
+    truthTable_generator(expression, values)
 
 elif choice == "2":
-    expression,values = typeExpression(True);
-    resul = resolve_expression(expression,values);
-    print(resul);
+    expression, values = typeExpression(True)
+    resul = resolve_expression(expression, values)
+    print(resul)
 
 elif choice == "3":
-    expression,values = typeExpression(False);
+    expression, values = typeExpression(False)
     prove_expression(expression)
 
 elif choice == "4":

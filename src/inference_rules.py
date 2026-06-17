@@ -1,5 +1,5 @@
 from src.classes.Operator import Operator
-from src.auxiliary_functions import *
+from src.auxiliary_functions import buscaOperator
 from src.classes.Formula import Formula
 
 def get_postfix_expression(input_expression):

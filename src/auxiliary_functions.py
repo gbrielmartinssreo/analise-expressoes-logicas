@@ -1,39 +1,31 @@
-from src.classes.Operator import Operator 
+from src.classes.Operator import Operator
+
 
 def buscaOperator(token):
     for operator in list_operators:
         if operator.symbol == token:
-            return operator;
-
+            return operator
+    return None
 
 
 def func_and(*values):
-    if values[0]==True and values[1]==True:
-        return True;
-    else:
-        return False;
+    return values[0] and values[1]
+
 
 def func_or(*values):
-    if values[0]==False and values[1]==False:
-        return False;
-    else:
-        return True;
+    return values[0] or values[1]
 
 
 def func_neg(*values):
-    return not values[0];
+    return not values[0]
+
 
 def func_cond(*values):
-    if(values[0]==True and values[1]==False):
-        return False;
-    else:
-        return True;
+    return not (values[0] and not values[1])
+
 
 def func_bicond(*values):
-    if(values[0]==values[1]):
-        return True;
-    else:
-        return False;
+    return values[0] == values[1]
 
 list_operators = [
         Operator("(",None,0,0),
