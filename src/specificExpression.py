@@ -11,9 +11,14 @@ def resolve_expression(input_expression, booleanData_vector):
         operator = buscaOperator(token)
 
         if not operator:
+            found = False
             for item in booleanData_vector:
                 if token == item.letter:
                     output.append(item.value)
+                    found = True
+                    break
+            if not found:
+                raise ValueError(f"Variável '{token}' não definida")
 
         elif operator.symbol == "(":
             holding_stack.append(operator)
@@ -53,7 +58,8 @@ def resolve_expression(input_expression, booleanData_vector):
         else:
             raise ValueError(f"Token inválido na saída pós-fixa: {item!r}")
 
-    final_resul = solve_stack[0]
+    if not solve_stack:
+        raise ValueError("Expressão vazia ou sem operandos válidos")
 
-    return final_resul
+    return solve_stack[0]
 

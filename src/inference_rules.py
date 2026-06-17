@@ -16,8 +16,10 @@ def get_postfix_expression(input_expression):
             holding_stack.append(operator)
         
         elif (operator.symbol == ")"):
-            while holding_stack[-1].symbol != "(":
+            while holding_stack and holding_stack[-1].symbol != "(":
                 output.append(holding_stack.pop())
+            if not holding_stack:
+                raise ValueError("Parêntese de fechamento sem abertura correspondente")
             holding_stack.pop()
         
         else:
@@ -38,11 +40,15 @@ def postfix_to_tree(postfix_expression):
         if isinstance(token, Operator):
             children = []
             for _ in range(token.parameters):
+                if not stack:
+                    raise ValueError("Expressão mal formada: operandos insuficientes")
                 children.insert(0, stack.pop())
             node = Formula(token, children)
             stack.append(node)
         else:
             stack.append(Formula(token))
+    if not stack:
+        raise ValueError("Expressão vazia")
     return stack[0]
 
 def prove_expression(expression):
@@ -52,8 +58,8 @@ def prove_expression(expression):
     if expression_tree.value.symbol == '>':
         conclusion = expression_tree.children[1]
         premises_node = expression_tree.children[0]
-        
-        if premises_node.value.symbol == '^':
+
+        if isinstance(premises_node.value, Operator) and premises_node.value.symbol == '^':
             premises = premises_node.children
         else:
             premises = [premises_node]
