@@ -9,8 +9,9 @@ def menu():
     print("1. Gerar tabela verdade")
     print("2. Resolver expressão lógica com valores específicos")
     print("3. Resolver demonstrações com regras de inferência")
-    print("4. Sair")
-    
+    print("4. Interface TUI")
+    print("5. Sair")
+
     return input("Digite o número da opção desejada: ")
 
 choice = menu()
@@ -29,6 +30,10 @@ elif choice == "3":
     prove_expression(expression)
 
 elif choice == "4":
+    from app_tui import main as tui_main
+    tui_main()
+
+elif choice == "5":
     print("Até mais!")
     exit()
 
