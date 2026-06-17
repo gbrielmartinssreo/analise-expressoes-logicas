@@ -4,10 +4,8 @@ import sys
 
 from textual.app import App, ComposeResult
 from textual.screen import Screen
-from textual.widgets import (
-    Header, Footer, Button, Input, Static, DataTable, Label,
-)
-from textual.containers import Container, Vertical, Horizontal, Grid
+from textual.widgets import Header, Footer, Button, Input, Static, DataTable, Label
+from textual.containers import Container, Vertical, Horizontal
 
 from src.specificExpression import resolve_expression
 from src.receive_input import validate_expression
@@ -15,362 +13,363 @@ from src.auxiliary_functions import list_operators
 from src.classes.BooleanData import BooleanData
 
 
-OPERATOR_SYMBOLS = {op.symbol for op in list_operators} - {"(", ")"}
+OP_SIMB = {op.symbol for op in list_operators} - {"(", ")"}
 
-DISPLAY_MAP = {
-    "\u00ac": "~",
-    "\u2227": "^",
-    "\u2228": "v",
-    "\u2192": ">",
-    "\u2194": "-",
-}
-
-INTERNAL_MAP = {v: k for k, v in DISPLAY_MAP.items()}
+MAPA_EXIB = {"~": "\u00ac", "^": "\u2227", "v": "\u2228", ">": "\u2192", "-": "\u2194"}
+MAPA_INT = {"\u00ac": "~", "\u2227": "^", "\u2228": "v", "\u2192": ">", "\u2194": "-",
+            "&": "^", "|": "v", "!": "~"}
 
 
-def to_internal(expr):
-    result = expr
-    for d, i in DISPLAY_MAP.items():
-        result = result.replace(d, i)
-    result = result.replace("->", ">")
-    result = result.replace("<->", "-")
-    result = result.replace("&", "^")
-    result = result.replace("|", "v")
-    result = result.replace("!", "~")
-    return result
+def para_interno(expr):
+    for d, i in MAPA_INT.items():
+        expr = expr.replace(d, i)
+    return expr.replace("->", ">").replace("<->", "-")
 
 
-def to_display(expr):
-    for i, d in INTERNAL_MAP.items():
+def para_exib(expr):
+    for i, d in MAPA_EXIB.items():
         expr = expr.replace(i, d)
     return expr
 
 
-def extract_variables(expression):
-    internal = to_internal(expression)
-    all_letters = set(re.findall("[a-zA-Z]", internal))
-    return sorted(all_letters - OPERATOR_SYMBOLS)
+def extrair_vars(expr):
+    return sorted(set(re.findall("[a-zA-Z]", para_interno(expr))) - OP_SIMB)
 
 
-BUTTONS = {
-    "lparen": "(",     "rparen": ")",
-    "backspace": "\u2190", "clear": "CE",
-    "not": "\u00ac",       "impl": "\u2192",
-    "bicond": "\u2194",   "eval": "=",
-    "and": "\u2227",       "or": "\u2228",
-    "A": "A", "B": "B", "C": "C", "D": "D",
-    "E": "E", "F": "F", "G": "G", "H": "H",
-    "I": "I", "J": "J",
-}
-
-BUTTON_LAYOUT = [
-    ["lparen", "rparen", "backspace", "clear"],
-    ["not", "impl", "bicond", "eval"],
-    ["and", "or", "A", "B"],
-    ["C", "D", "E", "F"],
-    ["G", "H", "I", "J"],
+ROTULOS = [
+    ["A", "B", "C", "D"],
+    ["E", "F", "G", "H"],
+    ["(", ")", "\u2190", "CE"],
+    ["\u00ac", "\u2227", "\u2228", "="],
+    ["\u2192", "\u2194", "V", "F"],
 ]
 
+LEGENDA = "\u00ac=nao  \u2227=e  \u2228=ou  \u2192=se...entao  \u2194=sse  V=verdadeiro  F=falso"
 
-class CalculatorScreen(Screen):
+IDS_BOTOES = {
+    "\u2190": "backspace",
+    "CE": "clear",
+    "=": "calc",
+    "(": "parens",
+    ")": "parens2",
+    "\u00ac": "not",
+    "\u2227": "and",
+    "\u2228": "or",
+    "\u2192": "impl",
+    "\u2194": "bicond",
+    "V": "true",
+    "F": "false",
+}
+
+CLASSES_BOTOES = {
+    "=": "verde",
+    "CE": "vermelho",
+    "\u2190": "laranja",
+}
+
+
+def id_do_botao(rotulo):
+    return f"b_{IDS_BOTOES.get(rotulo, rotulo)}"
+
+
+def classe_do_botao(rotulo):
+    return CLASSES_BOTOES.get(rotulo, "")
+
+
+class CalcScreen(Screen):
     CSS = """
-    #btn-grid {
-        grid-size: 4;
-        grid-gutter: 1;
-        margin: 1 0;
-    }
-    #btn-grid Button {
-        min-width: 5;
-        height: 3;
-    }
-    .tab-row {
-        align: center top;
-        margin-bottom: 1;
-    }
-    .tab-row Button {
-        min-width: 14;
+    #painel {
+        width: 90%;
+        max-width: 72;
         margin: 0 1;
     }
-    #expr-input {
-        margin: 1 0;
-    }
-    #result-area {
-        height: auto;
-        max-height: 45%;
-        overflow-y: auto;
-        margin: 1 0;
-        border: solid $surface;
-        padding: 0 1;
-    }
-    .var-row {
-        height: auto;
-        margin: 0;
-    }
-    .var-label {
-        width: 4;
-        padding-top: 1;
+
+    #display {
+        background: $surface;
+        color: $text;
+        border: solid $primary;
+        width: 100%;
+        height: 5;
+        padding: 1 2;
+        margin: 0 0 1 0;
         text-style: bold;
     }
-    .var-input {
-        width: 8;
+
+    .linha {
+        height: auto;
+        width: 100%;
+        margin: 0 0 1 0;
     }
-    .legend {
-        text-style: italic;
-        color: $text-muted;
-        text-align: center;
-        margin-top: 1;
+
+    .linha Button {
+        width: 1fr;
+        height: 3;
+        min-width: 4;
+        margin: 0 1;
     }
-    #btn-eval {
+
+    #b_calc {
         background: $success;
         color: $text;
     }
-    #btn-clear {
+
+    #b_clear {
         background: $error 50%;
     }
-    #btn-backspace {
+
+    #b_backspace {
         background: $warning 50%;
     }
+
+    #b_true, #b_false {
+        background: $accent 40%;
+    }
+
+    #modos {
+        height: auto;
+        margin: 0 0 1 0;
+    }
+
+    #modos Button {
+        width: 1fr;
+        height: 3;
+        margin: 0 1;
+    }
+
+    #resultado {
+        background: $surface;
+        border: solid $primary 30%;
+        width: 100%;
+        height: auto;
+        max-height: 20;
+        overflow-y: auto;
+        padding: 0 1;
+        margin: 1 0 0 0;
+    }
+
+    #legenda {
+        color: $text-muted;
+        text-align: center;
+        width: 100%;
+        margin: 1 0;
+    }
+
     DataTable {
         height: auto;
         max-height: 100%;
+    }
+
+    .var-input {
+        width: 8;
+    }
+
+    .var-label {
+        width: 4;
+        text-style: bold;
     }
     """
 
     def __init__(self):
         super().__init__()
-        self._mode = "table"
-        self._awaiting_calc = False
-        self._eval_vars = []
-        self._eval_internal = ""
+        self._modo = "tabela"
+        self._aguardando = False
+        self._vars_calc = []
+        self._expr_calc = ""
 
     def compose(self):
         yield Header(show_clock=True)
-        yield Container(
+        yield Vertical(
+            Static(id="display"),
             Horizontal(
-                Button("Tabela", id="tab-table", variant="primary"),
-                Button("Express\u00e3o", id="tab-evaluate"),
-                Button("Prova", id="tab-prove"),
-                classes="tab-row",
+                Button("Tabela", id="m_tabela", variant="primary"),
+                Button("Expressao", id="m_expressao"),
+                Button("Prova", id="m_prova"),
+                id="modos",
             ),
-            Input(placeholder="Digite a expressao...", id="expr-input"),
-            Vertical(id="result-area"),
-            Grid(*self._build_buttons(), id="btn-grid"),
-            Static(
-                "\u00ac nao  \u2227 e  \u2228 ou  \u2192 se...entao  \u2194 se e somente se",
-                classes="legend",
-            ),
+            *(self._linha(r) for r in ROTULOS),
+            Static(id="resultado"),
+            Static(LEGENDA, id="legenda"),
+            id="painel",
         )
         yield Footer()
 
-    def _build_buttons(self):
-        widgets = []
-        for row in BUTTON_LAYOUT:
-            for key in row:
-                label = BUTTONS[key]
-                widget = Button(label, id=f"btn-{key}")
-                widgets.append(widget)
-        return widgets
+    def _linha(self, rotulos):
+        btns = []
+        for r in rotulos:
+            b = Button(r, id=id_do_botao(r), classes=classe_do_botao(r))
+            btns.append(b)
+        return Horizontal(*btns, classes="linha")
 
     def on_mount(self):
-        self.query_one("#expr-input", Input).focus()
+        self._atualizar_display()
 
-    def _append_to_expr(self, text):
-        inp = self.query_one("#expr-input", Input)
-        inp.value += text
-        inp.cursor_position = len(inp.value)
-        inp.focus()
+    def _expr(self):
+        return self.query_one("#display").content or ""
 
-    def on_button_pressed(self, event: Button.Pressed):
-        btn = event.button
-        bid = btn.id
+    def _set_expr(self, val):
+        self.query_one("#display").update(val or " ")
+        self._atualizar_display()
 
-        if bid in ("tab-table", "tab-evaluate", "tab-prove"):
-            self._switch_mode(bid.replace("tab-", ""))
+    def _inserir(self, texto):
+        self.query_one("#display").update(self._expr() + texto)
+        self._atualizar_display()
+
+    def _atualizar_display(self):
+        d = self.query_one("#display")
+        e = self._expr()
+        d.update(e if e else " ")
+
+    def _limpar_res(self):
+        self.query_one("#resultado").remove_children()
+
+    def _mostrar_res(self, texto):
+        self._limpar_res()
+        self.query_one("#resultado").mount(Static(texto))
+
+    def on_button_pressed(self, event):
+        bid = event.button.id
+
+        if bid.startswith("m_"):
+            m = bid.replace("m_", "")
+            self._modo = m
+            self._limpar_res()
+            self._aguardando = False
+            for nome in ("tabela", "expressao", "prova"):
+                b = self.query_one(f"#m_{nome}")
+                b.variant = "primary" if nome == m else "default"
             return
 
-        if bid == "btn-calc":
-            self._do_calc()
+        if bid == "b_calc":
+            self._avaliar()
             return
 
-        if self._awaiting_calc:
-            self._clear_result()
-            self._awaiting_calc = False
-
-        if bid == "btn-clear":
-            self.query_one("#expr-input", Input).value = ""
-            self.query_one("#expr-input", Input).focus()
-        elif bid == "btn-backspace":
-            inp = self.query_one("#expr-input", Input)
-            if inp.value:
-                inp.value = inp.value[:-1]
-            inp.focus()
-        elif bid == "btn-eval":
-            self._evaluate()
-        elif bid in (
-            "btn-lparen", "btn-rparen",
-            "btn-not", "btn-impl", "btn-bicond",
-            "btn-and", "btn-or",
-        ):
-            self._append_to_expr(BUTTONS[bid.removeprefix("btn-")])
-        elif bid.startswith("btn-"):
-            ch = BUTTONS.get(bid.removeprefix("btn-"))
-            if ch and ch.isalpha():
-                self._append_to_expr(ch)
-
-    def on_input_submitted(self, event: Input.Submitted):
-        if event.input.id == "expr-input":
-            self._evaluate()
-
-    def _switch_mode(self, mode):
-        self._mode = mode
-        self._clear_result()
-        self._awaiting_calc = False
-        for m in ("table", "evaluate", "prove"):
-            b = self.query_one(f"#tab-{m}", Button)
-            b.variant = "primary" if m == mode else "default"
-        self.query_one("#expr-input", Input).focus()
-
-    def _clear_result(self):
-        area = self.query_one("#result-area", Vertical)
-        area.remove_children()
-
-    def _show_result(self, text):
-        area = self.query_one("#result-area", Vertical)
-        area.remove_children()
-        area.mount(Static(text))
-
-    def _evaluate(self):
-        inp = self.query_one("#expr-input", Input)
-        raw = inp.value.strip()
-        if not raw:
+        if bid == "b_calcular":
+            self._calcular()
             return
-        internal = to_internal(raw)
+
+        if self._aguardando:
+            self._limpar_res()
+            self._aguardando = False
+
+        if bid == "b_clear":
+            self._set_expr("")
+            return
+
+        if bid == "b_backspace":
+            e = self._expr()
+            if e:
+                self._set_expr(e[:-1])
+            return
+
+        if bid and bid.startswith("b_"):
+            self._inserir(event.button.label.plain)
+
+    def _avaliar(self):
+        expr = self._expr().strip()
+        if not expr:
+            return
+        interno = para_interno(expr)
         try:
-            validate_expression(internal)
+            validate_expression(interno)
         except ValueError as e:
-            self._show_result(f"Erro: {e}")
+            self._mostrar_res(f"Erro: {e}")
             return
-        if self._mode == "table":
-            self._gen_table(internal, raw)
-        elif self._mode == "evaluate":
-            self._prep_eval(internal, raw)
-        elif self._mode == "prove":
-            self._do_prove(internal)
 
-    def _gen_table(self, internal, raw_display):
-        vars_ = extract_variables(internal)
-        n_vars = len(vars_)
-        n_rows = 2**n_vars
-        area = self.query_one("#result-area", Vertical)
-        area.remove_children()
-        if n_vars == 0:
-            try:
-                r = resolve_expression(internal, [])
-                area.mount(Static(f"Resultado: {r}"))
-            except Exception as e:
-                area.mount(Static(f"Erro: {e}"))
-            return
-        table = DataTable()
-        cols = [to_display(v) for v in vars_] + [to_display(raw_display)]
-        table.add_columns(*cols)
-        for i in range(n_rows):
-            bits = bin(i)[2:].zfill(n_vars)
-            values = [b == "1" for b in bits]
-            bdata = [BooleanData(v, x) for v, x in zip(vars_, values)]
-            try:
-                result = resolve_expression(internal, bdata)
-                row = [str(x) for x in values] + [str(result)]
-            except Exception as e:
-                row = [str(x) for x in values] + [f"Erro: {e}"]
-            table.add_row(*row)
-        area.mount(table)
+        if self._modo == "tabela":
+            self._tabela(interno, expr)
+        elif self._modo == "expressao":
+            self._prep_expr(interno, expr)
+        elif self._modo == "prova":
+            self._prova(interno)
 
-    def _prep_eval(self, internal, raw_display):
-        vars_ = extract_variables(internal)
-        area = self.query_one("#result-area", Vertical)
+    def _tabela(self, interno, original):
+        vars_ = extrair_vars(interno)
+        area = self.query_one("#resultado")
         area.remove_children()
         if not vars_:
             try:
-                r = resolve_expression(internal, [])
+                r = resolve_expression(interno, [])
                 area.mount(Static(f"Resultado: {r}"))
             except Exception as e:
                 area.mount(Static(f"Erro: {e}"))
             return
-        area.mount(Static("Variaveis:"))
-        for v in vars_:
-            area.mount(
-                Horizontal(
-                    Label(f"{v}: ", classes="var-label"),
-                    Input(placeholder="V/F", id=f"var-{v}", classes="var-input"),
-                    classes="var-row",
-                )
-            )
-        area.mount(Button("Calcular", id="btn-calc", variant="primary"))
-        self._awaiting_calc = True
-        self._eval_vars = vars_
-        self._eval_internal = internal
+        n = 2 ** len(vars_)
+        tb = DataTable()
+        tb.add_columns(*[para_exib(v) for v in vars_], para_exib(original))
+        for i in range(n):
+            bits = bin(i)[2:].zfill(len(vars_))
+            vals = [b == "1" for b in bits]
+            bd = [BooleanData(v, x) for v, x in zip(vars_, vals)]
+            try:
+                r = resolve_expression(interno, bd)
+                tb.add_row(*[str(x) for x in vals], str(r))
+            except Exception as e:
+                tb.add_row(*[str(x) for x in vals], f"Erro: {e}")
+        area.mount(tb)
 
-    def _do_calc(self):
-        bdata = []
-        for v in self._eval_vars:
-            inp = self.query_one(f"#var-{v}", Input)
+    def _prep_expr(self, interno, original):
+        vars_ = extrair_vars(interno)
+        area = self.query_one("#resultado")
+        area.remove_children()
+        if not vars_:
+            try:
+                r = resolve_expression(interno, [])
+                area.mount(Static(f"Resultado: {r}"))
+            except Exception as e:
+                area.mount(Static(f"Erro: {e}"))
+            return
+        area.mount(Static("Variaveis (V/F):"))
+        self._vars_calc = vars_
+        self._expr_calc = interno
+        for v in vars_:
+            inp = Input(placeholder="V/F", id=f"v_{v}", classes="var-input")
+            area.mount(Horizontal(Label(f"{v}: ", classes="var-label"), inp, classes="var-row"))
+        area.mount(Button("Calcular", id="b_calcular", variant="primary"))
+        self._aguardando = True
+
+    def _calcular(self):
+        bd = []
+        for v in self._vars_calc:
+            inp = self.query_one(f"#v_{v}")
             raw = inp.value.strip()
             if not raw:
                 return
             c = raw[0].upper()
             if c == "V":
-                bdata.append(BooleanData(v, True))
+                bd.append(BooleanData(v, True))
             elif c == "F":
-                bdata.append(BooleanData(v, False))
+                bd.append(BooleanData(v, False))
             else:
                 return
         try:
-            r = resolve_expression(self._eval_internal, bdata)
-            area = self.query_one("#result-area", Vertical)
-            area.mount(Static(f"Resultado: {r}"))
+            r = resolve_expression(self._expr_calc, bd)
+            self.query_one("#resultado").mount(Static(f"Resultado: {r}"))
         except Exception as e:
-            self._show_result(f"Erro: {type(e).__name__}: {e}")
+            self._mostrar_res(f"Erro: {type(e).__name__}: {e}")
 
-    def _do_prove(self, internal):
-        captured = io.StringIO()
+    def _prova(self, interno):
+        buf = io.StringIO()
         old = sys.stdout
-        sys.stdout = captured
+        sys.stdout = buf
         try:
             from src.inference_rules import prove_expression
-            prove_expression(internal)
+            prove_expression(interno)
         except Exception as e:
-            captured.write(f"Erro: {type(e).__name__}: {e}")
+            buf.write(f"Erro: {type(e).__name__}: {e}")
         finally:
             sys.stdout = old
-        area = self.query_one("#result-area", Vertical)
+        area = self.query_one("#resultado")
         area.remove_children()
-        area.mount(Static(captured.getvalue()))
+        area.mount(Static(buf.getvalue()))
 
 
 class LogicApp(App):
-    CSS = """
-    Screen {
-        align: center top;
-    }
-    Container {
-        width: 80%;
-        max-width: 100;
-        margin: 1;
-    }
-    .label {
-        margin-top: 1;
-        margin-bottom: 0;
-        text-style: bold;
-    }
-    """
-
     def on_mount(self):
-        self.push_screen(CalculatorScreen())
+        self.push_screen(CalcScreen())
 
 
 def main():
-    app = LogicApp()
-    app.run()
+    LogicApp().run()
 
 
 if __name__ == "__main__":
